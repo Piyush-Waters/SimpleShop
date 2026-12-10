@@ -1,0 +1,30 @@
+<header class="navbar">
+  <!-- Interpolation: {{ storeName }} -->
+  <a routerLink="/products" class="brand">{{ storeName }}</a>
+
+  <nav class="nav-links">
+    <a routerLink="/products" routerLinkActive="active-link">Products</a>
+    <a routerLink="/cart" routerLinkActive="active-link">
+      Cart ({{ cartCount$ | async }})
+    </a>
+
+    <!-- Async Pipe + *ngIf -->
+    <a
+      *ngIf="!(isLoggedIn$ | async)"
+      routerLink="/login"
+      routerLinkActive="active-link"
+    >
+      Login
+    </a>
+
+    <span *ngIf="isLoggedIn$ | async" class="user-info">
+      Hi, {{ authService.getUserEmail() }}
+      <button (click)="logout()" class="logout-btn">Logout</button>
+    </span>
+  </nav>
+</header>
+
+<!-- Angular Router renders the active route component here -->
+<main>
+  <router-outlet></router-outlet>
+</main>

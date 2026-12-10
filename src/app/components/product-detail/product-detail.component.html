@@ -1,0 +1,76 @@
+<div class="container">
+  <a routerLink="/products" class="back-link">&larr; Back to Products</a>
+
+  <p *ngIf="errorMessage" class="error-msg">{{ errorMessage }}</p>
+
+  <!-- Async Pipe subscribes to product$ -->
+  <div *ngIf="product$ | async as product" class="detail-box">
+    <img [src]="product.image" [alt]="product.title" class="detail-img" />
+
+    <div class="detail-info">
+      <h2>{{ product.title }}</h2>
+      <p class="category">Category: {{ product.category }}</p>
+      <p class="price">{{ product.price | currency: 'USD' }}</p>
+      <p>{{ product.description }}</p>
+      <p class="date">Checked on: {{ product.createdAt | date: 'shortDate' }}</p>
+
+      <button (click)="addToCart(product)" class="btn">Add to Cart</button>
+    </div>
+  </div>
+
+  <hr />
+
+  <!-- TEMPLATE-DRIVEN FORM: uses #reviewForm="ngForm" and [(ngModel)] -->
+  <div class="review-section">
+    <h3>Leave a Review (Template-Driven Form)</h3>
+
+    <form #reviewForm="ngForm" (ngSubmit)="submitReview(reviewForm)" class="review-form">
+      <div class="form-field">
+        <label for="reviewerName">Your Name:</label>
+        <input
+          id="reviewerName"
+          name="reviewerName"
+          type="text"
+          [(ngModel)]="reviewerName"
+          #nameField="ngModel"
+          required
+          minlength="2"
+          placeholder="Enter your name"
+        />
+        <small *ngIf="nameField.invalid && nameField.touched" class="error-msg">
+          Name is required (min 2 characters).
+        </small>
+      </div>
+
+      <div class="form-field">
+        <label for="reviewComment">Comment:</label>
+        <textarea
+          id="reviewComment"
+          name="reviewComment"
+          [(ngModel)]="reviewComment"
+          #commentField="ngModel"
+          required
+          rows="3"
+          placeholder="Write a short review..."
+        ></textarea>
+        <small *ngIf="commentField.invalid && commentField.touched" class="error-msg">
+          Comment is required.
+        </small>
+      </div>
+
+      <button type="submit" [disabled]="reviewForm.invalid" class="btn">
+        Post Review
+      </button>
+    </form>
+
+    <!-- List of submitted reviews -->
+    <div *ngIf="reviews.length > 0" class="reviews-list">
+      <h4>Reviews ({{ reviews.length }})</h4>
+      <div *ngFor="let r of reviews" class="review-item">
+        <strong>{{ r.name }}</strong>
+        <span class="review-date"> - {{ r.date | date: 'short' }}</span>
+        <p>{{ r.comment }}</p>
+      </div>
+    </div>
+  </div>
+</div>

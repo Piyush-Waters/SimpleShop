@@ -1,0 +1,52 @@
+<div class="login-box">
+  <h2>Login (Reactive Form)</h2>
+
+  <div class="hint-box">
+    <strong>Allowed Demo Login:</strong><br />
+    Email: <code>abc@w.com</code> | Password: <code>12345</code>
+  </div>
+
+  <p *ngIf="infoMessage" class="info-msg">{{ infoMessage }}</p>
+  <p *ngIf="loginError" class="error-msg">{{ loginError }}</p>
+
+  <!-- Reactive Form: [formGroup] + (ngSubmit) -->
+  <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
+    <div class="form-field">
+      <label for="email">Email:</label>
+      <input
+        id="email"
+        type="email"
+        formControlName="email"
+        placeholder="abc@w.com"
+      />
+      <div *ngIf="emailControl.invalid && emailControl.touched" class="error-list">
+        <small *ngIf="emailControl.errors?.['required']">Email is required.</small>
+        <small *ngIf="emailControl.errors?.['email']">Enter a valid email address.</small>
+        <small *ngIf="emailControl.errors?.['hasSpaces']">Email cannot contain spaces.</small>
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label for="password">Password:</label>
+      <input
+        id="password"
+        type="password"
+        formControlName="password"
+        placeholder="12345"
+      />
+      <div *ngIf="passwordControl.invalid && passwordControl.touched" class="error-list">
+        <small *ngIf="passwordControl.errors?.['required']">Password is required.</small>
+        <small *ngIf="passwordControl.errors?.['minlength']">
+          Password must be at least 5 characters.
+        </small>
+        <small *ngIf="passwordControl.errors?.['hasSpaces']">
+          Password cannot contain spaces.
+        </small>
+      </div>
+    </div>
+
+    <button type="submit" [disabled]="loginForm.invalid" class="btn">
+      Login
+    </button>
+  </form>
+</div>

@@ -1,0 +1,24 @@
+<div class="container">
+  <h2>My Cart (Lazy-Loaded &amp; Protected by AuthGuard)</h2>
+
+  <div *ngIf="cartItems$ | async as items">
+    <p *ngIf="items.length === 0">
+      Your cart is empty. <a routerLink="/products">Browse Products</a>
+    </p>
+
+    <div *ngIf="items.length > 0">
+      <div *ngFor="let item of items; let i = index" class="cart-item">
+        <span>{{ item.title }}</span>
+        <div class="right">
+          <strong>{{ item.price | currency: 'USD' }}</strong>
+          <button (click)="removeItem(i)" class="remove-btn">Remove</button>
+        </div>
+      </div>
+
+      <div class="total-bar">
+        <strong>Total: {{ totalPrice$ | async | currency: 'USD' }}</strong>
+        <button (click)="clearCart()" class="clear-btn">Clear Cart</button>
+      </div>
+    </div>
+  </div>
+</div>

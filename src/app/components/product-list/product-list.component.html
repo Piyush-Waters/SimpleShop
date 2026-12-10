@@ -1,0 +1,89 @@
+<div class="container">
+  <h2>Products Panel</h2>
+
+  <!-- Search (FormControl + RxJS) & Max Price (Two-Way Binding [(ngModel)]) -->
+  <div class="controls">
+    <input
+      type="text"
+      [formControl]="searchControl"
+      placeholder="Search products by name..."
+      class="input-box"
+    />
+
+    <input
+      type="number"
+      [(ngModel)]="maxPrice"
+      placeholder="Max price (e.g. 50)"
+      class="input-box"
+    />
+  </div>
+
+  <!-- Category Buttons using Query Parameters + ngClass Attribute Directive -->
+  <div class="categories">
+    <button
+      *ngFor="let cat of categories"
+      [routerLink]="['/products']"
+      [queryParams]="{ category: cat }"
+      [ngClass]="{ active: selectedCategory === cat }"
+      class="cat-btn"
+    >
+      {{ cat }}
+    </button>
+  </div>
+
+  <!-- Feedback & Status Messages using *ngIf Structural Directive -->
+  <p *ngIf="addedMessage" class="success-msg">{{ addedMessage }}</p>
+  <p *ngIf="isLoading" class="info-msg">Loading products from API...</p>
+  <p *ngIf="errorMessage" class="error-msg">{{ errorMessage }}</p>
+
+  <!-- Async Pipe (| async) automatically subscribes & unsubscribes to products$ -->
+  <div class="product-grid" *ngIf="products$ | async as products">
+    <p *ngIf="!isLoading && products.length === 0 && !errorMessage">
+      No products found.
+    </p>
+
+    <!-- *ngFor Structural Directive + Custom Directive [appHighlight] -->
+    <ng-container *ngFor="let product of products">
+      <div
+        class="product-card"
+        *ngIf="matchesMaxPrice(product)"
+        appHighlight="#f0f7ff"
+      >
+        <!-- Property Binding: [src] and [alt] -->
+        <img [src]="product.image" [alt]="product.title" class="product-img" />
+
+        <!-- Interpolation: {{ ... }} -->
+        <h3 class="product-title">{{ product.title }}</h3>
+
+        <!-- Custom Pipe: shorten -->
+        <p class="product-desc">{{ product.description | shorten: 70 }}</p>
+
+        <!-- Attribute Directive [ngStyle] + Built-in Pipe: currency -->
+        <p
+          class="product-price"
+          [ngStyle]="{ color: product.price < 50 ? 'green' : '#d97706' }"
+        >
+          {{ product.price | currency: 'USD' }}
+          <span class="tag">{{ product.price < 50 ? '(Budget)' : '(Premium)' }}</span>
+        </p>
+
+        <!-- Built-in Pipe: date -->
+        <p class="product-date">Listed: {{ product.createdAt | date: 'mediumDate' }}</p>
+
+        <!-- Event Binding: (click) & Property Binding: [disabled] -->
+        <div class="card-actions">
+          <button (click)="viewDetails(product.id)" class="btn secondary">
+            Details
+          </button>
+          <button
+            (click)="addToCart(product)"
+            [disabled]="isLoading"
+            class="btn primary"
+          >
+            Add to Cart
+          </button>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</div>
